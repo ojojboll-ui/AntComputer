@@ -9,7 +9,10 @@
 #   7. bara gener + 4 minnesceller, frö 1-10
 # Tål omstarter: färdiga körningar hoppas över, avbrutna fortsätter, och en körning som redan
 # pågår (t.ex. startad av en tidigare kö) väntas in i stället för att startas en gång till.
+main() {
 cd "$(dirname "$0")"
+# automatisk push till GitHub var tredje timme (startas bara en gång även om kön startas om)
+pgrep -f autopush.sh >/dev/null || setsid nohup ./autopush.sh >> runs_autopush.log 2>&1 &
 evo() {  # namn läge frö [extra flaggor]
   local name=$1 mode=$2 seed=$3; shift 3
   while pgrep -f "evolve.py --name $name " >/dev/null; do sleep 60; done
@@ -61,3 +64,8 @@ stats() { python3 seed_stats.py "$@" $(seq 1 10); echo; }
   echo "## Bara gener: med mot utan minne"; stats none-mem4 none
   echo "## Med minne: Baldwin mot bara gener"; stats baldwin-mem4 none-mem4; } > runs_mem_stats.log 2>&1
 echo MEM_DONE >> runs_mem_stats.log
+}
+# Allt ligger i main() så att bash läser in hela kön innan den körs; en git pull som ändrar
+# den här filen medan kön går påverkar då inte den pågående kön.
+main "$@"
+exit
