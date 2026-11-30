@@ -310,6 +310,12 @@ facit används: "blomstrar" betyder bara hur ofta myran nyligen hittat levande a
 
     python evolve.py --name evo-baldwin-mem4-memes --mode baldwin+memes --mem 4
 
+**Resultat med större kliv, 10 frön** (`examples/jamforelse-memes-kliv.md`): memes ovanpå större
+kliv gjorde ingen säker skillnad. Memes löste fler problem i 3 av 10 frön och färre i 7 (median
+832 mot 999, parat t-test p ≈ 0,66), och nådde lika stora problem (5 av 10 större). Spridningen
+mellan fröna är stor: frö 1 och 6 gick mycket bättre med memes, frö 2 och 4 mycket sämre. Det
+finns alltså inget belägg för att det hjälper att sprida minnen mellan systrar.
+
 ### Kön
 
 Pågår, i den här ordningen (`queue_mem.sh`), frö 1 till 10 för att kunna jämföras parvis:
