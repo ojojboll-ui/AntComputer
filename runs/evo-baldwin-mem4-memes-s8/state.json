@@ -1,0 +1,1 @@
+{"log": [{"gen": 0, "n": 10, "best_fitness": 214970.0, "median_fitness": 10067.0, "share_solving": 0.167, "best_solved": 2, "total_solved": 5, "survived": 14, "best_repair_focus": 0.647, "median_repair_focus": 0.898, "seconds": 1139, "learned_drift": 0.0062}]}
