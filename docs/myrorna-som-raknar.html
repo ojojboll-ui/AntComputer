@@ -42,7 +42,7 @@ canvas{display:block;width:100%;height:auto;max-width:100%}
 <div class="wrap">
   <header style="display:grid;gap:8px">
     <h1>Myrorna som räknar</h1>
-    <p class="lede">Hur en myrkoloni kan lösa ett logikproblem utan att någon myra vet vad problemet är. Animationen visar ett riktigt litet 3-SAT-problem med fyra variabler och fem krav.</p>
+    <p class="lede">Hur en myrkoloni kan lösa ett logikproblem utan att någon myra vet vad problemet är. Animationen visar ett riktigt litet 3-SAT-problem med fyra variabler och fem krav, hur evolutionen förbättrar myrorna och vad experimentet har kommit fram till.</p>
   </header>
 
   <nav class="chapters" id="chapters" aria-label="Kapitel"></nav>
@@ -53,7 +53,7 @@ canvas{display:block;width:100%;height:auto;max-width:100%}
   </div>
 
   <div class="caption" aria-live="polite">
-    <span class="num" id="num">1/5</span>
+    <span class="num" id="num">1/7</span>
     <h2 id="ttl"></h2>
     <p id="txt"></p>
   </div>
@@ -79,9 +79,11 @@ const CH = [
   {t:"Problemet blir en värld", d:"Varje variabel blir en lerkammare längst ner. Lera i kammaren betyder sant, tom kammare betyder falskt. Varje krav blir en matautomat högst upp, kopplad till sina tre kammare. Automaten lever och ger mat så länge minst en av dess kopplingar är nöjd: heldragen linje vill ha lera, streckad vill ha tom kammare."},
   {t:"Myrorna känner bara sin närhet", d:"Myrorna vandrar mellan automater och kammare. En myra vet bara vad den känner just där den står: lever automaten eller inte, finns det lera här. Hennes ärvda instinkt säger ungefär: har jag just varit vid en död automat, ändra leran i nästa kammare jag kommer till. Ingen myra vet vilket svar som är rätt."},
   {t:"Mat driver evolutionen", d:"Levande automater ger mat till boet, och mat ger fler myror. När alla automater lever en stund i sträck är problemet löst och kolonin får en bonus. Kolonier som löser flest problem får föra sina drottningars gener vidare, och instinkten att reparera döda automater blir starkare för varje generation."},
-  {t:"Svaret står i leran", d:"När alla fem automater lever kan vi läsa svaret direkt i kamrarna: lera betyder 1, tom kammare 0. Oraklet kontrollerar svaret mot formeln. Själva beräkningen fanns aldrig i någon enskild myra, bara i hur hela kolonin tillsammans flyttade lera."}
+  {t:"Svaret står i leran", d:"När alla fem automater lever kan vi läsa svaret direkt i kamrarna: lera betyder 1, tom kammare 0. Oraklet kontrollerar svaret mot formeln. Själva beräkningen fanns aldrig i någon enskild myra, bara i hur hela kolonin tillsammans flyttade lera."},
+  {t:"Evolutionen tar ibland stora kliv", d:"När en dotterdrottning föds ändras några av hennes gener lite grann. Med vanliga mutationer (överst) blir ändringen nästan alltid liten. Med Cauchy-mutationer (underst) är de flesta ändringar lika små, men ungefär var åttonde är större än 1 och några enstaka är jättelika. Myror med minne behöver sådana språng: en minnescell gör bara nytta om flera vikter ändras kraftigt på en gång."},
+  {t:"Vad experimentet har visat", d:"Staplarna visar hur många problem kolonierna löste på 50 generationer (median över 10 frön, 5 för de enskilda mekanismerna). Minne ensamt hjälpte inte, och inte heller memes. Med stora kliv löste kolonierna ungefär fyra gånger fler problem och klarade dubbelt så stora, och det är Cauchy-hoppen som gör jobbet. Den bästa kolonin klarade 58 variabler efter 100 generationer."}
 ];
-const DUR = [9000, 11000, 13000, 13000, 11000];
+const DUR = [9000, 11000, 13000, 13000, 11000, 15000, 17000];
 
 const N = 4;
 const CL = [[1,-2,3],[-1,2,4],[2,-3,-4],[-1,-3,4],[1,3,-4]];
@@ -151,6 +153,8 @@ function newProblemKeepAnts(){ do { assign = Array.from({length:N},()=>rng()<.5)
 function draw(){
   cx.clearRect(0,0,W,H);
   cx.fillStyle=col.panel; cx.fillRect(0,0,W,H);
+  if (chap===5) { drawLeaps(); return; }
+  if (chap===6) { drawResults(); return; }
   const showWorld = chap>=1, showAnts = chap>=2;
 
   if (chap===0){
@@ -210,6 +214,68 @@ function draw(){
   if (solvedFlash>0){ cx.globalAlpha=solvedFlash; cx.textAlign="center"; cx.fillStyle=col.alive; cx.font="700 30px "+getVar("--display");
     cx.fillText("Löst! +25 mat, nytt problem", W/2, H*0.5); cx.globalAlpha=1; }
 }
+// --- kapitel 6: vanliga mutationer mot Cauchy-mutationer
+let leaps = {n:[], c:[], cnt:{n:0,nb:0,c:0,cb:0}, acc:0};
+function gauss(){ let u=0,v=0; while(!u) u=rng(); while(!v) v=rng(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+function stepLeaps(dt){
+  leaps.acc += dt;
+  while (leaps.acc > 90){ leaps.acc -= 90;
+    const a = .2*gauss(), b = .2*Math.tan(Math.PI*(rng()-.5));
+    leaps.n.push({x:a,t:0}); leaps.c.push({x:b,t:0});
+    leaps.cnt.n++; leaps.cnt.c++; if (Math.abs(a)>1) leaps.cnt.nb++; if (Math.abs(b)>1) leaps.cnt.cb++;
+  }
+  for (const k of ["n","c"]){ for (const d of leaps[k]) d.t += dt/1100; leaps[k] = leaps[k].filter(d=>d.t<1); }
+}
+function drawLeaps(){
+  const L=H>600?40:80, R=W-(H>600?40:80), X=v=>L+(Math.max(-3,Math.min(3,v))+3)/6*(R-L);
+  const rows=[{k:"n",y:H*0.42,name:"vanliga mutationer",f:x=>Math.exp(-x*x/(2*.04))/(.2*Math.sqrt(2*Math.PI))},
+              {k:"c",y:H*0.84,name:"Cauchy-mutationer",f:x=>1/(Math.PI*.2*(1+(x/.2)**2))}];
+  const hScale=H*0.26/2.0;
+  for (const r of rows){
+    cx.strokeStyle=col.line; cx.lineWidth=1; cx.beginPath(); cx.moveTo(L,r.y); cx.lineTo(R,r.y); cx.stroke();
+    for (const v of [-3,-2,-1,0,1,2,3]){ cx.fillStyle=col.muted; cx.font="400 12px "+getVar("--mono"); cx.textAlign="center"; cx.fillText((v>0?"+":"")+v, X(v), r.y+18); }
+    cx.fillStyle=col.dead; cx.globalAlpha=.08; cx.fillRect(L,r.y-H*0.3,X(-1)-L,H*0.3); cx.fillRect(X(1),r.y-H*0.3,R-X(1),H*0.3); cx.globalAlpha=1;
+    cx.beginPath(); cx.moveTo(L,r.y); for(let i=0;i<=300;i++){ const x=-3+6*i/300; cx.lineTo(X(x), r.y-r.f(x)*hScale); } cx.lineTo(R,r.y); cx.closePath();
+    cx.fillStyle=col.alive; cx.globalAlpha=.18; cx.fill(); cx.globalAlpha=1; cx.strokeStyle=col.alive; cx.lineWidth=2; cx.stroke();
+    for (const d of leaps[r.k]){ const x0=X(0), x1=X(d.x), tt=ease(d.t); const x=x0+(x1-x0)*tt, y=r.y-4-Math.sin(tt*Math.PI)*(30+Math.min(140,Math.abs(d.x)*60));
+      const big=Math.abs(d.x)>1; cx.globalAlpha=1-Math.max(0,d.t-.7)/.3; cx.fillStyle= big?col.dead:col.fg; cx.beginPath(); cx.arc(x,y,big?4.5:3,0,7); cx.fill();
+      if (big && Math.abs(d.x)>3 && d.t>.9){ cx.font="500 12px "+getVar("--mono"); cx.textAlign=d.x>0?"right":"left"; cx.fillText(d.x>0?"→ ända till +10":"ända till −10 ←", d.x>0?R:L, r.y-14); }
+      cx.globalAlpha=1; }
+    const c=leaps.cnt, frac = r.k==="n" ? c.nb/Math.max(1,c.n) : c.cb/Math.max(1,c.c);
+    cx.textAlign="left"; cx.fillStyle=col.fg; cx.font="700 17px "+getVar("--display"); cx.fillText(r.name, L, r.y-H*0.3+20);
+    cx.font="400 13px "+getVar("--mono"); cx.fillStyle=col.muted; cx.fillText(`större än 1: ${(100*frac).toFixed(1)} %  av ${r.k==="n"?c.n:c.c} mutationer`, L, r.y-H*0.3+40);
+  }
+}
+// --- kapitel 7: resultaten
+const RESULTS = [
+  {g:"Utan minne, vanliga steg", v:401, n:21},
+  {g:"Minne, vanliga steg", v:272, n:19},
+  {g:"Minne + memes", v:340, n:22},
+  {g:"Minne + bara genduplikation", v:298, n:22, five:1},
+  {g:"Minne + bara invandrare", v:494, n:24, five:1},
+  {g:"Minne + memes + stora kliv", v:832, n:32, hi:1},
+  {g:"Minne + stora kliv (alla tre)", v:999, n:34, hi:1},
+  {g:"Minne + bara Cauchy-hopp", v:1043, n:40, hi:1, five:1}
+];
+function drawResults(){
+  const narrow=H>600, el=performance.now()-chapStart, grow=reduce?1:Math.min(1, el/2200);
+  const top=narrow?50:40, rowH=narrow?(H-140)/RESULTS.length:(H-110)/RESULTS.length;
+  const labW=narrow?0:270, L=narrow?24:labW+30, R=W-110, max=1100;
+  cx.textAlign="left"; cx.fillStyle=col.muted; cx.font="500 13px "+getVar("--mono");
+  cx.fillText("LÖSTA PROBLEM PÅ 50 GENERATIONER, MEDIAN", narrow?24:30, top-12);
+  RESULTS.forEach((r,i)=>{
+    const y=top+i*rowH+(narrow?22:6), bh=Math.min(26,rowH*(narrow?.42:.62));
+    cx.fillStyle=col.fg; cx.font=(r.hi?"700 ":"400 ")+"15px "+getVar("--body"); cx.textAlign=narrow?"left":"right";
+    cx.fillText(r.g+(r.five?" *":""), narrow?L:labW+16, narrow?y-6:y+bh*0.68);
+    const w=(R-L)*(r.v/max)*grow;
+    cx.fillStyle=r.hi?col.alive:col.line; cx.fillRect(L,y,w,bh);
+    cx.fillStyle=col.fg; cx.font="500 14px "+getVar("--mono"); cx.textAlign="left";
+    if (grow>.95) cx.fillText(`${r.v}  n=${r.n}`, L+w+8, y+bh*0.7);
+  });
+  cx.fillStyle=col.muted; cx.font="400 12px "+getVar("--mono"); cx.textAlign="left";
+  if (narrow){ cx.fillText("* median av 5 frön, övriga 10. n = problemstorlek.", 24, H-34); cx.fillText("Bästa koloni: n = 58 efter 100 generationer.", 24, H-16); }
+  else cx.fillText("* median av 5 frön, övriga 10.  n = problemstorlek (median).  Bästa koloni: n = 58 efter 100 gen.", 30, H-18);
+}
 function ant(x,y,ang,a){
   cx.save(); cx.translate(x,y); cx.rotate(ang);
   cx.fillStyle=col.ant;
@@ -237,7 +303,8 @@ function go(i){ chap=i; chapStart=performance.now(); if (i<3) food=[]; if (pause
   if (i===1||i===2) { if (CL.every(sat)) newProblemKeepAnts(); }
   if (i===4 && CL.every(sat)) newProblemKeepAnts();
   [...nav.children].forEach((b,k)=>b.setAttribute("aria-current", k===i?"true":"false"));
-  document.getElementById("num").textContent=(i+1)+"/5";
+  if (i===5) leaps={n:[],c:[],cnt:{n:0,nb:0,c:0,cb:0},acc:0};
+  document.getElementById("num").textContent=(i+1)+"/"+CH.length;
   document.getElementById("ttl").textContent=CH[i].t; document.getElementById("txt").textContent=CH[i].d; }
 const playBtn=document.getElementById("play");
 playBtn.onclick=()=>{ paused=!paused; playBtn.textContent=paused?"Spela":"Pausa"; if(paused) pausedAt=performance.now(); else chapStart+=performance.now()-pausedAt; };
@@ -248,7 +315,7 @@ let last=performance.now();
 function frame(now){
   const dt=Math.min(50, now-last); last=now;
   if (!paused){
-    step(dt);
+    if (chap===5) stepLeaps(dt); else if (chap<5) step(dt);
     const el=now-chapStart;
     const done = chap===4 ? (el>DUR[4] && solvedFor>3500) : el>DUR[chap];
     document.getElementById("prog").style.width = Math.min(100, el/DUR[chap]*100)+"%";
