@@ -316,6 +316,35 @@ kliv gjorde ingen säker skillnad. Memes löste fler problem i 3 av 10 frön och
 mellan fröna är stor: frö 1 och 6 gick mycket bättre med memes, frö 2 och 4 mycket sämre. Det
 finns alltså inget belägg för att det hjälper att sprida minnen mellan systrar.
 
+### Vilken klivmekanism gör jobbet?
+
+Tre grupper med en mekanism var, Baldwin och 4 minnesceller, frö 1 till 5
+(`examples/jamforelse-klivmekanismer.md`). Siffrorna är medelskillnad i lösta problem.
+
+| bara … | mot vanliga steg | mot alla tre tillsammans |
+|---|---|---|
+| **Cauchy-mutationer** | **+870, bättre i 5 av 5** (p ≈ 0,002), problem 22 variabler större | **lika** (+2, p ≈ 0,99) |
+| invandrare | +290, bättre i 5 av 5 (p ≈ 0,02) | −579, sämre i 5 av 5 |
+| makromutationer | +79, bättre i 3 av 5 (p ≈ 0,42) | −790, sämre i 5 av 5 |
+
+Cauchy-mutationerna står för i stort sett hela effekten: ensamma är de lika bra som alla tre
+tillsammans. Frö 5 nådde n = 50 på 50 generationer med bara Cauchy. Invandrare hjälper lite,
+genduplikation nästan inte alls. Minnet blir användbart när evolutionen ibland kan ta ett stort
+språng i en enskild vikt.
+
+### Större kliv i 100 generationer
+
+Frö 1, 2 och 9 fortsatte från generation 50 till 100. Alla tre klarade större problem: frö 1 från
+n = 24 till 32, frö 2 från 44 till 58 och frö 9, som hade fastnat på n = 20, kom loss och nådde
+n = 44. Kolonierna hade alltså inte planat ut efter 50 generationer.
+
+### Memes utan större kliv
+
+Med vanliga steg och 4 minnesceller gjorde memes ingen säker skillnad, 10 frön
+(`examples/jamforelse-memes.md`): fler lösta i 5 av 10, färre i 5 (median 340 mot 272,
+p ≈ 0,26). Tillsammans med försöket med större kliv finns alltså inget belägg för att det hjälper
+att sprida minnen mellan systrar.
+
 ### Kön
 
 Pågår, i den här ordningen (`queue_mem.sh`), frö 1 till 10 för att kunna jämföras parvis:
