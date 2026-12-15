@@ -81,7 +81,7 @@ const CH = [
   {t:"Mat driver evolutionen", d:"Levande automater ger mat till boet, och mat ger fler myror. När alla automater lever en stund i sträck är problemet löst och kolonin får en bonus. Kolonier som löser flest problem får föra sina drottningars gener vidare, och instinkten att reparera döda automater blir starkare för varje generation."},
   {t:"Svaret står i leran", d:"När alla fem automater lever kan vi läsa svaret direkt i kamrarna: lera betyder 1, tom kammare 0. Oraklet kontrollerar svaret mot formeln. Själva beräkningen fanns aldrig i någon enskild myra, bara i hur hela kolonin tillsammans flyttade lera."},
   {t:"Evolutionen tar ibland stora kliv", d:"När en dotterdrottning föds ändras några av hennes gener lite grann. Med vanliga mutationer (överst) blir ändringen nästan alltid liten. Med Cauchy-mutationer (underst) är de flesta ändringar lika små, men ungefär var åttonde är större än 1 och några enstaka är jättelika. Myror med minne behöver sådana språng: en minnescell gör bara nytta om flera vikter ändras kraftigt på en gång."},
-  {t:"Vad experimentet har visat", d:"Staplarna visar hur många problem kolonierna löste på 50 generationer (median över 10 frön, 5 för de enskilda mekanismerna). Minne ensamt hjälpte inte, och inte heller memes. Med stora kliv löste kolonierna ungefär fyra gånger fler problem och klarade dubbelt så stora, och det är Cauchy-hoppen som gör jobbet. Den bästa kolonin klarade 58 variabler efter 100 generationer."}
+  {t:"Vad experimentet har visat", d:"Staplarna visar hur många problem kolonierna löste på 50 generationer (median över 10 frön, 5 för de enskilda mekanismerna). Med små steg hjälpte varken minne, inlärning eller memes. Med stora kliv löste kolonierna ungefär fyra gånger fler problem och klarade nästan dubbelt så stora, och det är Cauchy-hoppen som gör jobbet. Fryser man minnet hos vinnarna tappar de nästan allt. Den bästa kolonin klarade 58 variabler efter 100 generationer."}
 ];
 const DUR = [9000, 11000, 13000, 13000, 11000, 15000, 17000];
 
@@ -250,6 +250,7 @@ function drawLeaps(){
 const RESULTS = [
   {g:"Utan minne, vanliga steg", v:401, n:21},
   {g:"Minne, vanliga steg", v:272, n:19},
+  {g:"Minne, bara gener (ingen inlärning)", v:311, n:19},
   {g:"Minne + memes", v:340, n:22},
   {g:"Minne + bara genduplikation", v:298, n:22, five:1},
   {g:"Minne + bara invandrare", v:494, n:24, five:1},

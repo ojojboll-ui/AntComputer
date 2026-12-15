@@ -345,13 +345,51 @@ Med vanliga steg och 4 minnesceller gjorde memes ingen säker skillnad, 10 frön
 p ≈ 0,26). Tillsammans med försöket med större kliv finns alltså inget belägg för att det hjälper
 att sprida minnen mellan systrar.
 
+### Bara gener med minne (ingen inlärning)
+
+Kontrollgruppen utan inlärning under livet, 10 frön: minnet gjorde ingen säker skillnad här heller
+(fler lösta i 4 av 10, median 311 mot 245, p ≈ 0,57), och med minne var Baldwin-inlärning inte
+bättre än bara gener (4 av 10, p ≈ 0,63). Med vanliga steg spelar det alltså nästan ingen roll vad
+myrorna får: minne, inlärning eller memes.
+
+### Används minnet av vinnarna?
+
+Samma frys-test som tidigare (`ablation.py`) på de färdiga drottningarna med större kliv och bara
+Cauchy, 4 kolonieliv per läge (`examples/ablation-minne-kliv.md`). Med minnet påslaget löste de
+10 problem, med fruset minne 1. Kolonin från bara Cauchy, frö 3, svalt i princip ihjäl utan
+minne (mat 61 604 mot 3), och i kliv-frö 3 föll maten med två tredjedelar. Vinnarna har byggt sitt
+beteende kring minnet.
+
+### Slutsatser av minnesexperimentet
+
+Alla jämförelser finns i `examples/minnesexperimentet-alla-jamforelser.md`.
+
+1. **Med små mutationssteg gör minne ingen nytta.** Varken med Baldwin eller bara gener blev
+   kolonierna säkert bättre av 4 minnesceller (p ≈ 0,19 och 0,57). Arvsmassan växer från 132 till
+   240 vikter, och små steg hittar inte fram i det större rummet.
+2. **Med stora kliv blir minnet en stor fördel.** Baldwin med minne och större kliv löste fler
+   problem än med vanliga steg i 10 av 10 frön (median 999 mot 272, p ≈ 0,001) och klarade
+   nästan dubbelt så stora problem (median n = 34 mot 19). Det slår också allt vi kört utan minne.
+3. **Det är Cauchy-mutationerna som gör det.** Ensamma är de lika bra som alla tre mekanismerna
+   tillsammans (p ≈ 0,99). Invandrare hjälper lite och genduplikation nästan inte alls.
+4. **Vinnarna använder minnet.** Fryser man det tappar de nästan allt.
+5. **Det fortsätter att bli bättre.** Med 100 generationer klarade alla tre testade frön större
+   problem, upp till n = 58 (ungefär 247 krav). Ett frö som fastnat på n = 20 kom loss och nådde 44.
+6. **Memes hjälper inte**, varken med eller utan större kliv (p ≈ 0,26 och 0,66).
+7. **Reparationsgenen följer framgången.** Över 68 körningar med minne är korrelationen mellan
+   reparationsgenen (lägg lera efter en död automat) och antal lösta problem 0,78.
+
+**Öppen fråga:** vi har inte kört större kliv *utan* minne. Därför vet vi inte säkert om minnet
+bidrar till framgången, eller om Cauchy-hoppen hade hjälpt lika mycket även utan minne.
+Frys-testet visar att vinnarna använder sitt minne, men inte att de behövde det för att bli bra.
+Nästa experiment är därför Baldwin med Cauchy-mutationer utan minne, 10 frön.
+
 ### Kön
 
-Pågår, i den här ordningen (`queue_mem.sh`), frö 1 till 10 för att kunna jämföras parvis:
-Baldwin med 4 minnesceller, samma med större kliv, samma med memes och större kliv, en
-klivmekanism i taget (bara Cauchy-mutationer, bara makromutationer, bara invandrare; frö 1 till 5),
-större kliv i 100 generationer i stället för 50 på frö 1, 2 och 9 (de färdiga körningarna fortsätter där de
-slutade), samma med bara memes, och sist bara gener med 4 minnesceller.
+Klar (`queue_mem.sh`): Baldwin med 4 minnesceller, samma med större kliv, samma med memes och
+större kliv, en klivmekanism i taget (frö 1 till 5), större kliv i 100 generationer på frö 1, 2 och
+9, samma med bara memes och bara gener med 4 minnesceller. Allt utom de enskilda mekanismerna har
+10 frön.
 
 ### Klarar de lärande drottningarna nya, större problem?
 
