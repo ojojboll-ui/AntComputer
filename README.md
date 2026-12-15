@@ -383,6 +383,8 @@ Alla jämförelser finns i `examples/minnesexperimentet-alla-jamforelser.md`.
 bidrar till framgången, eller om Cauchy-hoppen hade hjälpt lika mycket även utan minne.
 Frys-testet visar att vinnarna använder sitt minne, men inte att de behövde det för att bli bra.
 Nästa experiment är därför Baldwin med Cauchy-mutationer utan minne, 10 frön.
+Det körs med `queue_cauchy.sh`, som också kör Cauchy med minne på frö 6 till 10 så att båda
+grupperna får 10 frön att jämföra parvis.
 
 ### Kön
 

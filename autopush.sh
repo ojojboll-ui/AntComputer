@@ -8,14 +8,15 @@ main() {
   local every=${1:-10800}   # sekunder mellan varje push (standard 3 timmar)
   while true; do
     push_once
-    pgrep -f queue_mem.sh >/dev/null || { push_once; exit 0; }   # kön klar: en sista push och sluta
+    pgrep -f "queue_[a-z]*\.sh" >/dev/null || { push_once; exit 0; }   # kön klar: en sista push och sluta
     sleep "$every"
   done
 }
 push_once() {
   echo "=== $(date '+%F %T')"
   shopt -s nullglob   # mönster utan träffar försvinner i stället för att stoppa hela git add
-  local files=(runs/evo-*mem4*/*.npy runs/evo-*mem4*/state.json runs/evo-*mem4*/*.md runs/evo-*mem4*/*.json)
+  local files=()
+  for d in runs/evo-*mem4* runs/evo-baldwin-cauchy*; do files+=("$d"/*.npy "$d"/state.jso[n] "$d"/*.md "$d"/*.json); done
   shopt -u nullglob
   [ ${#files[@]} -gt 0 ] && git add -f -- "${files[@]}"
   git commit -q -m "Körtillstånd (automatiskt)" || echo "inget nytt att committa"
