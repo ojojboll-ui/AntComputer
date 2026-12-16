@@ -1,0 +1,218 @@
+[
+ {
+  "run": "evo-baldwin-mem4-kliv100-s2",
+  "n": 58,
+  "life": 0,
+  "mem_rate": 0.0,
+  "solved": 0,
+  "food": 44685.0,
+  "survived": true
+ },
+ {
+  "run": "evo-baldwin-mem4-kliv100-s2",
+  "n": 58,
+  "life": 1,
+  "mem_rate": 0.0,
+  "solved": 0,
+  "food": 43279.0,
+  "survived": true
+ },
+ {
+  "run": "evo-baldwin-mem4-kliv100-s2",
+  "n": 58,
+  "life": 0,
+  "mem_rate": 0.5,
+  "solved": 0,
+  "food": 56293.0,
+  "survived": true
+ },
+ {
+  "run": "evo-baldwin-mem4-kliv100-s2",
+  "n": 58,
+  "life": 1,
+  "mem_rate": 0.5,
+  "solved": 1,
+  "food": 58230.0,
+  "survived": true
+ },
+ {
+  "run": "evo-baldwin-mem4-kliv100-s2",
+  "n": 58,
+  "life": 2,
+  "mem_rate": 0.0,
+  "solved": 0,
+  "food": 42694.0,
+  "survived": true
+ },
+ {
+  "run": "evo-baldwin-mem4-kliv100-s2",
+  "n": 58,
+  "life": 2,
+  "mem_rate": 0.5,
+  "solved": 0,
+  "food": 49851.0,
+  "survived": true
+ },
+ {
+  "run": "evo-baldwin-mem4-kliv100-s2",
+  "n": 58,
+  "life": 3,
+  "mem_rate": 0.0,
+  "solved": 0,
+  "food": 47211.0,
+  "survived": true
+ },
+ {
+  "run": "evo-baldwin-mem4-kliv100-s2",
+  "n": 58,
+  "life": 3,
+  "mem_rate": 0.5,
+  "solved": 2,
+  "food": 52878.0,
+  "survived": true
+ },
+ {
+  "run": "evo-baldwin-mem4-cauchy-s5",
+  "n": 50,
+  "life": 0,
+  "mem_rate": 0.0,
+  "solved": 3,
+  "food": 39839.0,
+  "survived": true
+ },
+ {
+  "run": "evo-baldwin-mem4-cauchy-s5",
+  "n": 50,
+  "life": 0,
+  "mem_rate": 0.5,
+  "solved": 3,
+  "food": 57046.0,
+  "survived": true
+ },
+ {
+  "run": "evo-baldwin-mem4-cauchy-s5",
+  "n": 50,
+  "life": 1,
+  "mem_rate": 0.0,
+  "solved": 4,
+  "food": 46749.0,
+  "survived": true
+ },
+ {
+  "run": "evo-baldwin-mem4-cauchy-s5",
+  "n": 50,
+  "life": 1,
+  "mem_rate": 0.5,
+  "solved": 5,
+  "food": 55626.0,
+  "survived": true
+ },
+ {
+  "run": "evo-baldwin-mem4-cauchy-s5",
+  "n": 50,
+  "life": 2,
+  "mem_rate": 0.0,
+  "solved": 2,
+  "food": 44207.0,
+  "survived": true
+ },
+ {
+  "run": "evo-baldwin-mem4-cauchy-s5",
+  "n": 50,
+  "life": 2,
+  "mem_rate": 0.5,
+  "solved": 0,
+  "food": 59625.0,
+  "survived": true
+ },
+ {
+  "run": "evo-baldwin-mem4-kliv-s3",
+  "n": 42,
+  "life": 0,
+  "mem_rate": 0.0,
+  "solved": 0,
+  "food": 0.0,
+  "survived": false
+ },
+ {
+  "run": "evo-baldwin-mem4-cauchy-s5",
+  "n": 50,
+  "life": 3,
+  "mem_rate": 0.0,
+  "solved": 1,
+  "food": 41540.0,
+  "survived": true
+ },
+ {
+  "run": "evo-baldwin-mem4-kliv-s3",
+  "n": 42,
+  "life": 1,
+  "mem_rate": 0.0,
+  "solved": 0,
+  "food": 4.0,
+  "survived": false
+ },
+ {
+  "run": "evo-baldwin-mem4-kliv-s3",
+  "n": 42,
+  "life": 0,
+  "mem_rate": 0.5,
+  "solved": 1,
+  "food": 56854.0,
+  "survived": true
+ },
+ {
+  "run": "evo-baldwin-mem4-kliv-s3",
+  "n": 42,
+  "life": 2,
+  "mem_rate": 0.0,
+  "solved": 0,
+  "food": 1.0,
+  "survived": false
+ },
+ {
+  "run": "evo-baldwin-mem4-cauchy-s5",
+  "n": 50,
+  "life": 3,
+  "mem_rate": 0.5,
+  "solved": 3,
+  "food": 51508.0,
+  "survived": true
+ },
+ {
+  "run": "evo-baldwin-mem4-kliv-s3",
+  "n": 42,
+  "life": 3,
+  "mem_rate": 0.0,
+  "solved": 0,
+  "food": 2.0,
+  "survived": false
+ },
+ {
+  "run": "evo-baldwin-mem4-kliv-s3",
+  "n": 42,
+  "life": 1,
+  "mem_rate": 0.5,
+  "solved": 3,
+  "food": 58559.0,
+  "survived": true
+ },
+ {
+  "run": "evo-baldwin-mem4-kliv-s3",
+  "n": 42,
+  "life": 2,
+  "mem_rate": 0.5,
+  "solved": 0,
+  "food": 46270.0,
+  "survived": true
+ },
+ {
+  "run": "evo-baldwin-mem4-kliv-s3",
+  "n": 42,
+  "life": 3,
+  "mem_rate": 0.5,
+  "solved": 0,
+  "food": 45825.0,
+  "survived": true
+ }
+]

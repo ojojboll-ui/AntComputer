@@ -99,6 +99,22 @@ def test_memes_spread_memory_between_sisters():
     assert np.all(np.abs(col.mem[col.alive]) <= 1)
 
 
+def test_horn_world_runs_and_levels_make_sense():
+    import numpy as np
+    from antcomputer.horn_world import HornTask
+    from antcomputer.horn import exponential_profile
+    from antcomputer.world import Colony, Params
+    t = HornTask()
+    cone = t.cone_val()
+    assert t.level_of(cone) >= 0                       # konen gör inget band sämre än utan tratt
+    tube = np.zeros(t.S * t.K, bool)                   # ett smalt rör har kraftiga resonanser
+    assert t.level_of(tube) < t.level_of(cone)
+    col = Colony(t.problem(), Params(learning=True), np.random.default_rng(0))
+    for _ in range(200):
+        s = col.step()
+    assert s["m"] == len(t.clauses) and col.population > 0
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

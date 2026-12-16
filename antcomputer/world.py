@@ -153,6 +153,7 @@ def sigmoid(x: np.ndarray) -> np.ndarray:
 
 class Graph:
     def __init__(self, problem: Problem) -> None:
+        self.problem_meta = problem.meta
         n, clauses = problem.n_vars, problem.clauses
         self.n_vars, self.m = n, len(clauses)
         self.labels: list[tuple] = [("nest",)]
@@ -219,6 +220,10 @@ class Graph:
         return 1 + 2 * (abs(lit) - 1) + (0 if lit > 0 else 1)
 
     def satisfied(self, val: np.ndarray) -> np.ndarray:
+        # Problem som inte är logik (t.ex. högtalartratten) avgör själva vilka automater som lever.
+        custom = self.problem_meta.get("satisfied")
+        if custom is not None:
+            return custom(val)
         return ((val[self.c_var] == self.c_sign) & self.c_mask).any(axis=1)
 
 

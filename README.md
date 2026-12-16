@@ -360,6 +360,16 @@ Cauchy, 4 kolonieliv per läge (`examples/ablation-minne-kliv.md`). Med minnet p
 minne (mat 61 604 mot 3), och i kliv-frö 3 föll maten med två tredjedelar. Vinnarna har byggt sitt
 beteende kring minnet.
 
+### Använder vinnarna feromoner?
+
+Samma frys-test med feromonerna i stället (`ablation.py --stang-av feromoner`, 4 kolonieliv per
+läge, `examples/ablation-feromoner.md`): med feromoner löste de bästa drottningarna 18 problem,
+utan 10. Kolonin från kliv-frö 3 svalt ihjäl utan dem (mat 51 877 mot 2), medan bara Cauchy frö 5
+klarade sig nästan lika bra. Vikterna visar en tydlig strategi: en kanal läggs ut kraftigt och
+myrorna **undviker** sedan den kanalen, ett avstötande spår som sprider myrorna till ställen där
+ingen nyss har varit. Tillsammans med reparationsgenen (lokal sökning: ändra leran efter en död
+automat, +5,5 till +10 hos vinnarna) använder de alltså båda.
+
 ### Slutsatser av minnesexperimentet
 
 Alla jämförelser finns i `examples/minnesexperimentet-alla-jamforelser.md`.
@@ -454,6 +464,48 @@ Samma uppsättning, 50 generationer, ett frö (`examples/jamforelse-alla-lagen.m
   härma andra.
 * Ett frö per läge, så rangordningen i mitten av tabellen är osäker. Skillnaden mellan Baldwin
   och resten är däremot stor.
+
+## Högtalartratten: ett öppet problem utan rätt svar (`horn_evolve.py`)
+
+Samma myror, men i stället för ett logikproblem formar de en tratt som sätts på en iPhone 12:s
+nederkant och förstärker högtalaren. Det finns inget rätt svar, bara former som låter bättre eller
+sämre.
+
+* **Kamrarna är tratten.** Den är delad i 12 skivor längs axeln, och varje skiva har 6
+  lerkammare. Ju fler som har lera, desto bredare tratt just där (4 till 42 mm radie).
+* **Automaterna är frekvensband.** 24 band från 250 Hz till 8 kHz. Ett band lever när tratten
+  förstärker det minst så mycket som oraklet kräver.
+* **Oraklet höjer kraven gradvis.** Nivå 0: inget band får bli sämre än telefonen utan tratt.
+  Varje nivå över det kräver 0,25 dB mer, viktat efter örats känslighet (A-vägning som effekt),
+  så att mellanregistret där örat är skarpast väger mest, men basen också räknas.
+* **Ljudet räknas** med transmissionsledningsmodellen för trattar (Websters ekvation), med
+  förluster mot väggen och en mynning som strålar som en kolv (`antcomputer/horn.py`).
+  Högtalaren är en uppskattad modell av en liten mobilhögtalare, så resultatet anges som
+  förstärkning jämfört med samma telefon utan tratt.
+* **Startformen är en enkel kon**, och kolonierna kör med det som fungerade bäst i
+  minnesexperimentet: Baldwin, 4 minnesceller och Cauchy-mutationer.
+* **Facit att jämföra med:** konen, den bästa exponentiella tratten (lärobokslösningen),
+  slumpade former och bergsklättring. Simulerad glödgning med 30 000 provade former kom upp i
+  ungefär nivå 21, vilket ger en uppfattning om var taket ligger.
+
+**Första körningen** (frö 1, 30 generationer, `runs/tratt-s1/`): myrornas tratt nådde nivå 18,
+mot 8 för startkonen och 12 för den bästa exponentiella tratten, och lika högt som bergsklättring
+med 4 000 steg (taket ligger runt 21). Formen är trappstegsvis med omväxlande breda och smala
+skivor. Den exponentiella tratten förstärker 2–5 kHz mycket mer (upp till +18 dB) men faller under
+telefonen utan tratt över 8 kHz. Myrornas tratt är jämnare, ger mer i 700 Hz–1,5 kHz och gör inget
+band sämre. Det är vad måttet belönar, eftersom det svagaste bandet avgör nivån. Vill man hellre
+ha maximal volym där örat är känsligast bör målet ändras.
+
+`horn_export.py` gör den bästa formen till en del att beställa: tratten, en hylsa som telefonens
+nederkant skjuts ner i och en liten kammare som leder ljudet från gallret in i tratten
+(`tratt.scad` och `tratt.stl`, högst 10 × 10 × 10 cm), plus en frekvenskurva (`frekvens.svg`) och en
+rapport. Var högtalargallret sitter är uppskattat: mät och ange `--galler-mitt` och `--galler-langd`
+innan beställning.
+
+Begränsningar: modellen är endimensionell (gäller bäst under några kHz), högtalaren är uppskattad
+och en 8 cm lång tratt kan inte ge mycket bas. Därför är det värt att skriva ut och mäta på riktigt.
+
+    ./queue_tratt.sh     # fyra frön × 60 generationer, sedan export
 
 ## Det öppna oraklet: kända problem, okänt svar (`open_oracle.py`)
 
