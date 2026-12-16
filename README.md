@@ -488,7 +488,7 @@ sämre.
   slumpade former och bergsklättring. Simulerad glödgning med 30 000 provade former kom upp i
   ungefär nivå 21, vilket ger en uppfattning om var taket ligger.
 
-**Första körningen** (frö 1, 30 generationer, `runs/tratt-s1/`): myrornas tratt nådde nivå 18,
+**Första körningen** (frö 1, 30 generationer, `runs/tratt-moln-s1/`): myrornas tratt nådde nivå 18,
 mot 8 för startkonen och 12 för den bästa exponentiella tratten, och lika högt som bergsklättring
 med 4 000 steg (taket ligger runt 21). Formen är trappstegsvis med omväxlande breda och smala
 skivor. Den exponentiella tratten förstärker 2–5 kHz mycket mer (upp till +18 dB) men faller under
