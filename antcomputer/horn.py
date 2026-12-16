@@ -19,6 +19,12 @@ from dataclasses import dataclass, field
 import numpy as np
 
 RHO = 1.2      # luftens densitet, kg/m³
+
+
+def _trapz(y, x, axis=-1):
+    """Trapetsregeln, utan att bero på numpy-versionen (trapz i numpy 1, trapezoid i numpy 2)."""
+    dx = np.diff(x)
+    return (0.5 * (np.take(y, range(1, y.shape[axis]), axis=axis) + np.take(y, range(0, y.shape[axis] - 1), axis=axis)) * dx).sum(axis=axis)
 C = 343.0      # ljudhastighet, m/s
 
 
@@ -26,7 +32,7 @@ def _bessel(n: int, x: np.ndarray) -> np.ndarray:
     """J_n(x) via Bessels integral (räcker gott för de x som behövs här)."""
     tau = np.linspace(0, np.pi, 257)
     vals = np.cos(n * tau[None, :] - x[:, None] * np.sin(tau[None, :]))
-    return np.trapezoid(vals, tau, axis=1) / np.pi
+    return _trapz(vals, tau, axis=1) / np.pi
 
 
 def _struve1(x: np.ndarray) -> np.ndarray:
