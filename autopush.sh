@@ -6,8 +6,11 @@
 main() {
   cd "$(dirname "$0")"
   local every=${1:-10800}   # sekunder mellan varje push (standard 3 timmar)
+  local version; version=$(md5sum < autopush.sh)
   while true; do
     push_once
+    # har skriptet uppdaterats (t.ex. av git pull)? Byt då till den nya versionen direkt
+    [ "$(md5sum < autopush.sh)" != "$version" ] && { echo "ny version av autopush.sh, startar om"; exec ./autopush.sh "$every"; }
     pgrep -f "queue_[a-z]*\.sh" >/dev/null || { push_once; exit 0; }   # kön klar: en sista push och sluta
     sleep "$every"
   done
