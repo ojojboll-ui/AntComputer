@@ -496,6 +496,30 @@ telefonen utan tratt över 8 kHz. Myrornas tratt är jämnare, ger mer i 700 Hz�
 band sämre. Det är vad måttet belönar, eftersom det svagaste bandet avgör nivån. Vill man hellre
 ha maximal volym där örat är känsligast bör målet ändras.
 
+**Hur ser myrornas tratt ut?** Efter ungefär 40 generationer ligger fyra frön på nivå 18 till 20.
+Formen är en sågtand: breda kammare med smala halsar emellan, i stället för en jämnt vidgad tratt
+(`examples/tratt-ritning.svg`, snitt med mått, och `examples/tratt-profiler.svg`, alla fyra frön;
+`horn_draw.py` ritar dem). Sågtanden är tydlig hos frö 1 och 2 och mildare hos frö 3 och 4.
+Formtestet `horn_forms.py` (simulerad glödgning) visar att den spelar roll i modellen: en tratt
+som alltid vidgas når högst nivå 18, medan fri form och en måttligt vågig form båda når 21.
+
+**Vad begränsar nivån?** Basen. För den bästa tratten ligger marginalen mot kravet nära noll i
+banden 270 till 410 Hz, där tratten bara ger ungefär +1 dB. I mellanregistret ger modellen redan
++12 dB i medel vid 1 till 2 kHz (topp +18 dB vid 1,3 kHz) och +8 dB mellan 2 och 8 kHz. En 8 cm lång
+tratt med 5 till 7 cm mynning kan inte ge bas, så taket runt nivå 21 är ett baståk.
+
+**Förbehåll.** Websters ekvation gäller för tvärsnitt som ändras långsamt, men myrornas former har
+sluttningar på 63 till 76 grader mot axeln. Evolution brukar hitta det som en modell råkar
+överskatta, så sågtanden kan delvis vara ett utslag av modellen. Uppmätta tryckta passiva
+trattar har gett 1,8 till 5 dB i ett studentprojekt, mindre än modellens toppvärden. Det är
+skälet till att skriva ut och mäta, och till att nästa steg är finare steg och ett straff för
+branta sluttningar.
+
+**Tidigare arbete.** Att optimera trattformer automatiskt med genetiska algoritmer och
+finita element är inte nytt (Barbieri och Barbieri 2013 i *Applied Acoustics*, Noreland m.fl. vid
+Umeå universitet, Morgans m.fl. 2008). Steg i tvärsnittet behandlas i läroböcker om trattar och
+stegade rör. Vi har inte hittat samma uppgift löst med en myrkoloni.
+
 `horn_export.py` gör den bästa formen till en del att beställa: tratten, en hylsa som telefonens
 nederkant skjuts ner i och en liten kammare som leder ljudet från gallret in i tratten
 (`tratt.scad` och `tratt.stl`, högst 10 × 10 × 10 cm), plus en frekvenskurva (`frekvens.svg`) och en
