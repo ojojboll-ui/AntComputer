@@ -520,6 +520,17 @@ finita element är inte nytt (Barbieri och Barbieri 2013 i *Applied Acoustics*, 
 Umeå universitet, Morgans m.fl. 2008). Steg i tvärsnittet behandlas i läroböcker om trattar och
 stegade rör. Vi har inte hittat samma uppgift löst med en myrkoloni.
 
+**Nästa steg: finare, större tratt och en kub.** Tratten kan nu köras med finare steg och större mått:
+`python horn_evolve.py --name tratt2-s1 --slices 24 --bits 20 --length 150 --r-max 75 --max-angle 30 --sub 3`
+(24 skivor × 20 lerlager, 150 mm lång, mynning upp till Ø150). `--max-angle 30` ger ett avdrag på
+0,05 dB per grad som väggen lutar mer än 30° mot axeln, summerat över skivorna, så att modellen
+inte belönar former där den är opålitlig. Kuben (`--kub`) är 10×10×10 voxlar på 1 cm där lera = 1.
+Telefonen sitter mitt på sidan z = 0, alla luftvoxlar på de andra fem sidorna strålar ut, och
+ljudet räknas i ett akustiskt nät (`antcomputer/cube.py`: luftens fjäder och massa per voxel).
+Modellen stämmer med trattmodellen inom 0 till 3 dB för ett rakt rör upp till 4,5 kHz, därför
+går kubens band bara till 5 kHz. Den räknar utstrålad effekt från alla öppna sidor, utan riktverkan.
+Start: massiv kub med ett rakt hål.
+
 `horn_export.py` gör den bästa formen till en del att beställa: tratten, en hylsa som telefonens
 nederkant skjuts ner i och en liten kammare som leder ljudet från gallret in i tratten
 (`tratt.scad` och `tratt.stl`, högst 10 × 10 × 10 cm), plus en frekvenskurva (`frekvens.svg`) och en

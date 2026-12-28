@@ -19,13 +19,21 @@ from pathlib import Path
 import numpy as np
 
 from antcomputer.horn_world import HornTask
+from antcomputer.cube_world import CubeTask
+
+
+def make_task(step_db, tkw):
+    tkw = dict(tkw)
+    if tkw.pop("kub", False):
+        return CubeTask(step_db=step_db, **tkw)
+    return HornTask(step_db=step_db, **tkw)
 from antcomputer.world import Colony, Params, genome_shape, prior_genome
 from evolve import reproduce
 
 
 def live(args):
     queen, lifetime, colony_seed, hold, step_db, tkw = args
-    task = HornTask(step_db=step_db, **tkw)
+    task = make_task(step_db, tkw)
     params = Params(learning=True)
     rng = np.random.default_rng(colony_seed)
     col = Colony(task.problem(), params, rng, queen=queen)
@@ -70,6 +78,8 @@ def main():
     ap.add_argument("--r-max", type=float, default=42.0, help="mm")
     ap.add_argument("--max-angle", type=float, default=None, help="grader mot axeln; över detta straffas")
     ap.add_argument("--sub", type=int, default=6)
+    ap.add_argument("--kub", action="store_true", help="fri 3D-kub i stället för tratt")
+    ap.add_argument("--kub-n", type=int, default=10, help="voxlar per sida (1 cm var)")
     ap.add_argument("--mem", type=int, default=4)
     ap.add_argument("--workers", type=int, default=os.cpu_count())
     ap.add_argument("--resume", action="store_true")
@@ -92,7 +102,9 @@ def main():
         print(f"fortsätter från generation {start}", flush=True)
     tkw = dict(slices=a.slices, bits=a.bits, length=a.length / 1000, r_max=a.r_max / 1000,
                max_angle=a.max_angle, sub=a.sub)
-    task = HornTask(step_db=a.step_db, **tkw)
+    if a.kub:
+        tkw = dict(kub=True, n=a.kub_n, size=a.kub_n / 100)
+    task = make_task(a.step_db, tkw)
     t0 = time.time() - (log[-1]["seconds"] if log else 0)
     with Pool(a.workers) as pool:
         for gen in range(start, a.generations):
@@ -104,7 +116,7 @@ def main():
                 if r["level"] > best["level"]:
                     v = np.array(r["best_val"], bool)
                     best = dict(level=r["level"], gen=gen, val=r["best_val"],
-                                radii_mm=[round(x * 1000, 2) for x in task.radii(v)],
+                                radii_mm=([] if a.kub else [round(x * 1000, 2) for x in task.radii(v)]),
                                 band_gain_db=[round(x, 2) for x in task.band_gain(v)], task=tkw)
             row = dict(gen=gen, best_level=max(r["level"] for r in res),
                        median_level=float(np.median([r["level"] for r in res])),

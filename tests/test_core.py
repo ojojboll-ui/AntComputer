@@ -120,3 +120,17 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             fn()
             print("ok", name)
+
+
+def test_cube_model_matches_horn_model_for_a_straight_pipe():
+    import numpy as np
+    from antcomputer.cube import CubeModel
+    from antcomputer.horn import HornModel
+    m = CubeModel()
+    solid = np.ones((10, 10, 10), bool)
+    solid[5, 5, :] = False
+    g = m.gain_db(solid)
+    gh = HornModel(length=0.10, freqs=m.freqs, sub=3).gain_db(np.full(10, 0.01 / np.sqrt(np.pi)))
+    ok = m.freqs < 4500
+    assert np.abs(g[ok] - gh[ok]).max() < 4.0
+    assert (m.gain_db(np.ones((10, 10, 10), bool)) < -50).all()       # helt igenmurad kub släpper inte ut något
