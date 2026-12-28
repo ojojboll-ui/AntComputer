@@ -130,7 +130,7 @@ def main():
     a = ap.parse_args()
     out = Path("runs") / a.name
     best = json.loads((out / "best_shape.json").read_text())
-    task = HornTask()
+    task = HornTask(**best.get("task", {}))
     v = np.array(best["val"], bool)
     radii_mm = task.radii(v) * 1000
 

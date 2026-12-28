@@ -24,10 +24,13 @@ from .problems import Problem
 class HornTask:
     def __init__(self, slices: int = 12, bits: int = 6, r_min: float = 0.004, r_max: float = 0.042,
                  length: float = 0.078, n_bands: int = 24, f_lo: float = 250.0, f_hi: float = 8000.0,
-                 step_db: float = 0.25, seed: int = 0):
+                 step_db: float = 0.25, seed: int = 0,
+                 max_angle: float | None = None, angle_cost: float = 0.05, sub: int = 6):
         self.S, self.K = slices, bits
         self.r_min, self.r_step = r_min, (r_max - r_min) / bits
-        self.model = HornModel(length=length)
+        self.model = HornModel(length=length, sub=sub)
+        self.length = length
+        self.max_angle, self.angle_cost = max_angle, angle_cost
         f = self.model.freqs
         edges = np.geomspace(f_lo, f_hi, n_bands + 1)
         self.band_of = [np.nonzero((f >= lo) & (f < hi))[0] for lo, hi in zip(edges[:-1], edges[1:])]
@@ -60,11 +63,23 @@ class HornTask:
             val[i, :int(round(self.K * (i + 1) / self.S))] = True
         return val.ravel()
 
+    def angles(self, radii: np.ndarray) -> np.ndarray:
+        """Väggens vinkel mot axeln i grader, per skiva (portens radie först)."""
+        dr = np.diff(np.concatenate([[self.r_min], radii]))
+        return np.degrees(np.arctan(np.abs(dr) / (self.length / self.S)))
+
+    def slope_penalty(self, radii: np.ndarray) -> float:
+        """Straff i dB: angle_cost per grad över max_angle, summerat över skivorna."""
+        if self.max_angle is None:
+            return 0.0
+        return self.angle_cost * float(np.maximum(self.angles(radii) - self.max_angle, 0).sum())
+
     # --- ljud
     def band_gain(self, val: np.ndarray) -> np.ndarray:
         key = np.asarray(val, bool).tobytes()
         if key != self._cache_key:
-            g = self.model.gain_db(self.radii(val))
+            r = self.radii(val)
+            g = self.model.gain_db(r) - self.slope_penalty(r)
             self._cache_key, self._cache_gain = key, np.array([g[ix].mean() for ix in self.band_of])
         return self._cache_gain
 

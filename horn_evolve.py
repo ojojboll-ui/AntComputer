@@ -24,8 +24,8 @@ from evolve import reproduce
 
 
 def live(args):
-    queen, lifetime, colony_seed, hold, step_db = args
-    task = HornTask(step_db=step_db)
+    queen, lifetime, colony_seed, hold, step_db, tkw = args
+    task = HornTask(step_db=step_db, **tkw)
     params = Params(learning=True)
     rng = np.random.default_rng(colony_seed)
     col = Colony(task.problem(), params, rng, queen=queen)
@@ -64,6 +64,12 @@ def main():
     ap.add_argument("--lifetime", type=int, default=8000)
     ap.add_argument("--hold", type=int, default=20)
     ap.add_argument("--step-db", type=float, default=0.25)
+    ap.add_argument("--slices", type=int, default=12)
+    ap.add_argument("--bits", type=int, default=6)
+    ap.add_argument("--length", type=float, default=78.0, help="mm")
+    ap.add_argument("--r-max", type=float, default=42.0, help="mm")
+    ap.add_argument("--max-angle", type=float, default=None, help="grader mot axeln; över detta straffas")
+    ap.add_argument("--sub", type=int, default=6)
     ap.add_argument("--mem", type=int, default=4)
     ap.add_argument("--workers", type=int, default=os.cpu_count())
     ap.add_argument("--resume", action="store_true")
@@ -84,11 +90,13 @@ def main():
         start = log[-1]["gen"] + 1
         rng = np.random.default_rng([a.seed, start])
         print(f"fortsätter från generation {start}", flush=True)
-    task = HornTask(step_db=a.step_db)
+    tkw = dict(slices=a.slices, bits=a.bits, length=a.length / 1000, r_max=a.r_max / 1000,
+               max_angle=a.max_angle, sub=a.sub)
+    task = HornTask(step_db=a.step_db, **tkw)
     t0 = time.time() - (log[-1]["seconds"] if log else 0)
     with Pool(a.workers) as pool:
         for gen in range(start, a.generations):
-            jobs = [(q, a.lifetime, a.seed * 10**6 + gen * 1000 + i, a.hold, a.step_db) for i, q in enumerate(queens)]
+            jobs = [(q, a.lifetime, a.seed * 10**6 + gen * 1000 + i, a.hold, a.step_db, tkw) for i, q in enumerate(queens)]
             res = pool.map(live, jobs)
             fit = [r["fitness"] for r in res]
             b = int(np.argmax(fit))
@@ -97,7 +105,7 @@ def main():
                     v = np.array(r["best_val"], bool)
                     best = dict(level=r["level"], gen=gen, val=r["best_val"],
                                 radii_mm=[round(x * 1000, 2) for x in task.radii(v)],
-                                band_gain_db=[round(x, 2) for x in task.band_gain(v)])
+                                band_gain_db=[round(x, 2) for x in task.band_gain(v)], task=tkw)
             row = dict(gen=gen, best_level=max(r["level"] for r in res),
                        median_level=float(np.median([r["level"] for r in res])),
                        best_fitness=round(fit[b], 1), median_food=round(float(np.median([r["food"] for r in res])), 1),

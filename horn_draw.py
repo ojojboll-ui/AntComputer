@@ -33,7 +33,7 @@ def best_exponential(task):
 def draw_section(name, wall=1.6, s=8.0):
     out = Path("runs") / name
     best = json.loads((out / "best_shape.json").read_text())
-    task = HornTask()
+    task = HornTask(**best.get("task", {}))
     L = task.model.length * 1000
     r0 = task.r_min * 1000
     r = np.array(best["radii_mm"])
@@ -80,7 +80,9 @@ def draw_section(name, wall=1.6, s=8.0):
     # axel
     o.append(f'<line x1="{x0 - 70}" x2="{X(L) + 40:.1f}" y1="{yc:.1f}" y2="{yc:.1f}" stroke="{MUTED}" stroke-dasharray="14 4 2 4"/>')
     # diametrar vid varje skivgräns
-    for z, rr in zip(zs, rs):
+    for k, (z, rr) in enumerate(zip(zs, rs)):
+        if task.S > 14 and k % 2:
+            continue
         ty = Y(rr + wall) - 9
         o.append(f'<text x="{X(z):.1f}" y="{ty:.1f}" text-anchor="middle" font-size="11" fill="{INK}" stroke="white" stroke-width="4" paint-order="stroke">Ø{SV(2 * rr)}</text>')
     # port
@@ -90,7 +92,7 @@ def draw_section(name, wall=1.6, s=8.0):
     o.append(f'<line x1="{X(0):.1f}" x2="{X(L):.1f}" y1="{yb:.1f}" y2="{yb:.1f}" stroke="{INK}"/>'
              f'<line x1="{X(0):.1f}" x2="{X(0):.1f}" y1="{yb - 6:.1f}" y2="{yb + 6:.1f}" stroke="{INK}"/>'
              f'<line x1="{X(L):.1f}" x2="{X(L):.1f}" y1="{yb - 6:.1f}" y2="{yb + 6:.1f}" stroke="{INK}"/>'
-             f'<text x="{(X(0) + X(L)) / 2:.1f}" y="{yb + 20:.1f}" text-anchor="middle" font-size="13" fill="{INK}">längd {SV(L, 0)} mm, 12 skivor à {SV(L / task.S)} mm</text>')
+             f'<text x="{(X(0) + X(L)) / 2:.1f}" y="{yb + 20:.1f}" text-anchor="middle" font-size="13" fill="{INK}">längd {SV(L, 0)} mm, {task.S} skivor à {SV(L / task.S)} mm</text>')
     # mynningsmått
     xm = X(L) + 26
     rm = rs[-1]
