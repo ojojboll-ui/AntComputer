@@ -19,7 +19,7 @@ push_once() {
   echo "=== $(date '+%F %T')"
   shopt -s nullglob   # mönster utan träffar försvinner i stället för att stoppa hela git add
   local files=()
-  for d in runs/evo-*mem4* runs/evo-baldwin-cauchy* runs/tratt-*; do files+=("$d"/*.npy "$d"/state.jso[n] "$d"/*.md "$d"/*.json "$d"/*.scad "$d"/*.stl "$d"/*.svg); done
+  for d in runs/evo-*mem4* runs/evo-baldwin-cauchy* runs/tratt-* runs/tratt2-* runs/kub-*; do files+=("$d"/*.npy "$d"/state.jso[n] "$d"/*.md "$d"/*.json "$d"/*.scad "$d"/*.stl "$d"/*.svg); done
   shopt -u nullglob
   [ ${#files[@]} -gt 0 ] && git add -f -- "${files[@]}"
   git commit -q -m "Körtillstånd (automatiskt)" || echo "inget nytt att committa"
