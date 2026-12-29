@@ -19,12 +19,12 @@ from pathlib import Path
 import numpy as np
 
 from antcomputer.horn_world import HornTask
-from antcomputer.cube_world import CubeTask
 
 
 def make_task(step_db, tkw):
     tkw = dict(tkw)
     if tkw.pop("kub", False):
+        from antcomputer.cube_world import CubeTask   # kräver scipy, så importeras först här
         return CubeTask(step_db=step_db, **tkw)
     return HornTask(step_db=step_db, **tkw)
 from antcomputer.world import Colony, Params, genome_shape, prior_genome
