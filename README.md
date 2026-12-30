@@ -630,3 +630,28 @@ varianter får inte väljas efter samma år.
 
 **Den stora tratten** (150 mm, sluttningsstraff): efter 11 generationer har två frön nått nivå 22, men den bästa
 exponentiella tratten når 28. Myrornas försprång från den lilla tratten håller alltså inte här.
+
+## Olja och naturgas dag för dag
+
+Samma upplägg med dagliga spotpriser (`antcomputer/day_world.py`): träning till och med 2014, facit 2015-01-02 till
+2026-12-22, kriteriet låst före körningarna. Alla siffror finns i `examples/energi-facit.md`.
+
+* **Olja: inget mönster.** 51,5 % rätt mot 52,6 % för "alltid upp" (p = 0,91).
+* **Naturgas: ja.** 54,3 % rätt mot 50,3 % (p = 0,0017). Alla fem frön slog jämförelsen, liksom rösten i 11 av 12 år.
+* Blandade priser: ett av tio frön hade p < 0,05 (väntat av en slump). Planterat mönster (55 %): 8 av 10 hittades.
+
+**Regeln:** alla fem frön använder samma signal: går oljan upp i dag går gasen oftare upp i morgon.
+
+**Trolig förklaring (undersökt efter att facit öppnats, alltså inte ett förhandsbestämt test):** gasens spotpris sätts
+troligen tidigare på dagen än oljans, så gasen hinner reagera först nästa dag. Det stöds av att sambandet är starkast med
+exakt en dags fördröjning (samma riktning 53,4 % i facit), svagare samma dag (51,2 %) och borta efter två dagar (50,6 %).
+Klockslagen är inte bekräftade. Avgörande test: gasterminens stängningspris, som sätts på eftermiddagen. Försvinner
+mönstret där var det tidsskillnaden. Resultatet säger inget om att det går att tjäna pengar på det.
+
+    ./queue_metall.sh 4 olja gas && python dag_facit.py
+
+**Uppföljning på gasterminen** (`termin_test.py`, låst före körning, siffror i `examples/gas-termin.md`): regeln försvinner.
+Under 2015-01 till 2024-04 gissar den gasens spotpris rätt 53,5 % av dagarna (p = 0,001) men gasterminen, som stänger
+kl. 14.30, bara 50,9 % (p = 0,21). Terminen rör sig i stället med oljan redan samma dag (54,6 %). Spotmönstret var alltså
+med stor sannolikhet en eftersläpning i när gasens spotpris sätts, inte en förutsägelse av marknaden. Testet utesluter
+inte en mycket svag effekt: osäkerheten är ungefär ±2 procentenheter. Direkt jämfört är skillnaden mellan spot och termin knapp (p = 0,048).

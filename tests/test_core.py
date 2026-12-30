@@ -147,3 +147,15 @@ def test_metal_signals_never_see_the_future():
         train, facit = MetalTask(metal), MetalTask(metal, part="facit")
         assert max(train.months) < SPLIT <= min(facit.months) and LAG == 2
         assert train.level_of(np.zeros(train.n_vars, bool)) == 0      # tom regel = gissa alltid samma
+
+
+def test_day_signals_never_see_the_future():
+    import numpy as np
+    from antcomputer.day_world import SPLIT, DayTask, make_series, signals
+    for market in ("olja", "gas"):
+        days, lp = make_series(market, "riktig", 0)
+        changed = lp.copy()
+        changed[3000:] += np.linspace(1, 5, len(lp) - 3000)[:, None]
+        assert (signals(days, lp)[1][:3000] == signals(days, changed)[1][:3000]).all()
+        train, facit = DayTask(market), DayTask(market, part="facit")
+        assert max(train.months) < SPLIT <= min(facit.months)

@@ -104,6 +104,7 @@ class MetalTask:
         self.base = float((self.up == self.major).mean())
         self.n_vars, self.step = self.B * X.shape[1], step
         self._key = None
+        self.n_auto, self.food_base = len(self.up), self.base
 
     def weights(self, val):
         b = np.asarray(val, bool).reshape(-1, self.B).astype(int)
@@ -128,7 +129,7 @@ class MetalTask:
     def problem(self, seed=0):
         rng = np.random.default_rng(seed)
         clauses, seen = [], set()
-        while len(clauses) < len(self.up):               # vägar från varje månad till tre kammare, utan ledtråd
+        while len(clauses) < self.n_auto:               # vägar från varje månad till tre kammare, utan ledtråd
             c = tuple(int(v) + 1 if rng.random() < 0.5 else -int(v) - 1 for v in rng.choice(self.n_vars, 3, replace=False))
             if c not in seen:
                 seen.add(c)
