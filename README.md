@@ -527,9 +527,9 @@ stegade rör. Vi har inte hittat samma uppgift löst med en myrkoloni.
 inte belönar former där den är opålitlig. Kuben (`--kub`) är 10×10×10 voxlar på 1 cm där lera = 1.
 Telefonen sitter mitt på sidan z = 0, alla luftvoxlar på de andra fem sidorna strålar ut, och
 ljudet räknas i ett akustiskt nät (`antcomputer/cube.py`: luftens fjäder och massa per voxel).
-Modellen stämmer med trattmodellen inom 0 till 3 dB för ett rakt rör upp till 4,5 kHz, därför
+Sammanhängande öppna ytor på samma sida strålar som en gemensam kolv. Modellen stämmer med trattmodellen inom 3 dB för ett rakt rör upp till 4,5 kHz, därför
 går kubens band bara till 5 kHz. Den räknar utstrålad effekt från alla öppna sidor, utan riktverkan.
-Start: massiv kub med ett rakt hål.
+Start: massiv kub med en stegad kvadratisk tratt (nivå 24; ett rakt hål gav nivå 0 och myrorna kom aldrig loss).
 
 `horn_export.py` gör den bästa formen till en del att beställa: tratten, en hylsa som telefonens
 nederkant skjuts ner i och en liten kammare som leder ljudet från gallret in i tratten

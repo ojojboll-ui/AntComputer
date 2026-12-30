@@ -55,20 +55,41 @@ class CubeModel:
                 stack.append(p)
         return idx, order
 
-    def open_faces(self, order) -> np.ndarray:
-        """Antal öppna voxelsidor per nod: på kubens yta, men inte på telefonsidan z = 0."""
+    def pistons(self, order):
+        """Sammanhängande öppna ytor på samma kubsida strålar som en gemensam kolv.
+
+        Returnerar en lista (noder i nätet, antal voxelsidor). Utan detta räknas en bred mynning som
+        många små, oberoende kolvar, vilket underskattar bred strålning kraftigt vid låga frekvenser.
+        """
+        from scipy import ndimage
         n = self.n
-        cnt = np.zeros(len(order))
+        faces = {"x0": [], "x1": [], "y0": [], "y1": [], "z1": []}
         for i, (x, y, z) in enumerate(order):
-            cnt[i] = (x == 0) + (x == n - 1) + (y == 0) + (y == n - 1) + (z == n - 1)
-        return cnt
+            if x == 0: faces["x0"].append((i, y, z))
+            if x == n - 1: faces["x1"].append((i, y, z))
+            if y == 0: faces["y0"].append((i, x, z))
+            if y == n - 1: faces["y1"].append((i, x, z))
+            if z == n - 1: faces["z1"].append((i, x, y))
+        out = []
+        for lst in faces.values():
+            if not lst:
+                continue
+            mask = np.zeros((n, n), int)
+            for i, u, v in lst:
+                mask[u, v] = i + 1
+            lab, k = ndimage.label(mask > 0)
+            for c in range(1, k + 1):
+                nodes = mask[lab == c] - 1
+                out.append((nodes, len(nodes)))
+        return out
 
     def gain_db(self, solid: np.ndarray) -> np.ndarray:
         """Förstärkning i dB per frekvens jämfört med telefonen utan kub (−99 om ljudet inte kommer ut)."""
         idx, order = self.air_network(solid)
-        N = len(order)
-        faces = self.open_faces(order)
-        if faces.sum() == 0:
+        N0 = len(order)
+        pis = self.pistons(order)
+        N = N0 + len(pis)
+        if not pis:
             return np.full(len(self.freqs), -99.0)
         n, dx = self.n, self.dx
         A = dx * dx
@@ -88,13 +109,19 @@ class CubeModel:
         out = np.empty(len(self.freqs))
         for k, w in enumerate(self.w):
             yb = 1 / (1j * w * L + Rloss)
-            diag = 1j * w * Cv + faces / self.zrad[k]
+            diag = np.concatenate([np.full(N0, 1j * w * Cv), np.zeros(len(pis), complex)])
             diag = diag + yb * (np.bincount(ii, minlength=N) + np.bincount(jj, minlength=N))
+            yc = 1e3 * abs(yb)                      # kolven har ett jämnt tryck: nästan kortslutning
+            zr = [radiation_impedance(np.sqrt(cnt * A / np.pi), np.array([w / C]))[0] for _, cnt in pis]
+            for q, (nodes, cnt) in enumerate(pis):
+                diag[N0 + q] += 1 / zr[q] + yc * len(nodes)
+                diag[nodes] += yc
             diag[0] = diag[0] + 1 / self.zs[k]
-            M = sp.coo_matrix((np.concatenate([diag, -np.full(len(ii), yb), -np.full(len(ii), yb)]),
-                               (np.concatenate([np.arange(N), ii, jj]), np.concatenate([np.arange(N), jj, ii]))),
+            pr = np.concatenate([nodes for nodes, _ in pis]); pc = np.concatenate([np.full(len(nodes), N0 + q) for q, (nodes, _) in enumerate(pis)])
+            M = sp.coo_matrix((np.concatenate([diag, -np.full(len(ii), yb), -np.full(len(ii), yb), -np.full(len(pr), yc), -np.full(len(pr), yc)]),
+                               (np.concatenate([np.arange(N), ii, jj, pr, pc]), np.concatenate([np.arange(N), jj, ii, pc, pr]))),
                               shape=(N, N)).tocsc()
             rhs = np.zeros(N, complex); rhs[0] = 1 / self.zs[k]
             p = spl.spsolve(M, rhs)
-            out[k] = 0.5 * np.sum(np.abs(p) ** 2 * faces * (1 / self.zrad[k]).real)
+            out[k] = 0.5 * sum(abs(p[N0 + q]) ** 2 * (1 / zr[q]).real for q in range(len(pis)))
         return 10 * np.log10(np.maximum(out, 1e-30) / self.w_bare)

@@ -26,9 +26,16 @@ class CubeTask(HornTask):
         self.max_angle = None
 
     def cone_val(self) -> np.ndarray:
-        """Startform: massiv kub med ett rakt hål 1×1 cm från telefonen rakt igenom."""
-        solid = np.ones((self.n,) * 3, bool)
-        solid[self.n // 2, self.n // 2, :] = False
+        """Startform: massiv kub med en stegad, kvadratisk tratt från telefonen ut genom motsatt sida.
+
+        Halvbredden per lager (0 = bara mittvoxeln) hittades med en enkel sökning över trattformer
+        och ger nivå 24. Ett rakt hål gav bara nivå 0 och myrorna kom aldrig loss från den."""
+        n = self.n
+        hw = [0, 0, 1, 2, 2, 2, 2, 3, 3, 3] + [3] * max(n - 10, 0)
+        solid = np.ones((n,) * 3, bool)
+        c = n // 2
+        for z in range(n):
+            solid[c - hw[z]:c + hw[z] + 1, c - hw[z]:c + hw[z] + 1, z] = False
         return solid.ravel()
 
     def band_gain(self, val: np.ndarray) -> np.ndarray:
