@@ -134,3 +134,16 @@ def test_cube_model_matches_horn_model_for_a_straight_pipe():
     ok = m.freqs < 4500
     assert np.abs(g[ok] - gh[ok]).max() < 4.0
     assert (m.gain_db(np.ones((10, 10, 10), bool)) < -50).all()       # helt igenmurad kub släpper inte ut något
+
+
+def test_metal_signals_never_see_the_future():
+    import numpy as np
+    from antcomputer.metal_world import LAG, SPLIT, MetalTask, make_series, signals
+    _, lp = make_series("guld", "riktig", 0)
+    changed = lp.copy()
+    changed[300:] += np.linspace(1, 5, len(lp) - 300)[:, None]
+    assert (signals(lp)[1][:300] == signals(changed)[1][:300]).all()
+    for metal in ("guld", "koppar"):
+        train, facit = MetalTask(metal), MetalTask(metal, part="facit")
+        assert max(train.months) < SPLIT <= min(facit.months) and LAG == 2
+        assert train.level_of(np.zeros(train.n_vars, bool)) == 0      # tom regel = gissa alltid samma
