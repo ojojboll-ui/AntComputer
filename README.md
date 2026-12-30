@@ -607,3 +607,26 @@ bästa möjliga nåddes (av 20) · utdöda kolonier (av 42).
 - `antcomputer/world.py`: myrvärlden: graf, lera, mat, doft, arvsmassa, liv och död
 - `antcomputer/baselines.py`: WalkSAT, slumpvandring, blind slump
 - `antcomputer/experiment.py`: körloop, ö-selektion, loggning, rapport, inspelning
+
+## Guld och koppar: finns det ett mönster?
+
+Myrorna fick gissa om månadspriset går upp eller ner (`antcomputer/metal_world.py`). Matautomaterna är
+månader, lerkamrarna är en regel med 16 signaler. Träning till och med 2009, facit 2010 till 2026-11
+(203 månader), öppnat en gång med ett kriterium som var låst före körningarna (`metall_facit.py`).
+Alla siffror finns i `examples/metaller-facit.md`.
+
+* **Riktiga priser: inget mönster som håller.** Guld 52,2 % rätt (p = 0,22), koppar 49,8 % (p = 0,78).
+  "Alltid upp" hade också gett 52,2 % för guld. Jämförelsen i testet var "alltid ner", eftersom guldets
+  månadsmedel föll i 51,8 % av träningsmånaderna.
+* **Blandade priser** gick lika bra att "lära sig" i träningen som de riktiga. Det var alltså brus.
+* **Planterat mönster** (gömd regel som följs 65 % av gångerna) hittades i 10 av 10 körningar och höll i facit.
+  Metoden kan alltså hitta ett mönster av den styrkan, men svagare mönster kan ha missats.
+
+Förbehåll: månadsmedelpriser, bara riktning, och gissningen gäller förändringen från nästa månad till
+månaden därpå, för att undvika den falska korrelation som medelvärden ger. Facit är nu förbrukat: nya
+varianter får inte väljas efter samma år.
+
+    ./queue_metall.sh 4 && python metall_facit.py
+
+**Den stora tratten** (150 mm, sluttningsstraff): efter 11 generationer har två frön nått nivå 22, men den bästa
+exponentiella tratten når 28. Myrornas försprång från den lilla tratten håller alltså inte här.
