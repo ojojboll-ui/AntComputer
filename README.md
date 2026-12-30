@@ -649,3 +649,9 @@ Klockslagen är inte bekräftade. Avgörande test: gasterminens stängningspris,
 mönstret där var det tidsskillnaden. Resultatet säger inget om att det går att tjäna pengar på det.
 
     ./queue_metall.sh 4 olja gas && python dag_facit.py
+
+**Uppföljning på gasterminen** (`termin_test.py`, låst före körning, siffror i `examples/gas-termin.md`): regeln försvinner.
+Under 2015-01 till 2024-04 gissar den gasens spotpris rätt 53,5 % av dagarna (p = 0,001) men gasterminen, som stänger
+kl. 14.30, bara 50,9 % (p = 0,21). Terminen rör sig i stället med oljan redan samma dag (54,6 %). Spotmönstret var alltså
+med stor sannolikhet en eftersläpning i när gasens spotpris sätts, inte en förutsägelse av marknaden. Testet utesluter
+inte en mycket svag effekt: osäkerheten är ungefär ±2 procentenheter. Direkt jämfört är skillnaden mellan spot och termin knapp (p = 0,048).
