@@ -655,3 +655,15 @@ Under 2015-01 till 2024-04 gissar den gasens spotpris rätt 53,5 % av dagarna (p
 kl. 14.30, bara 50,9 % (p = 0,21). Terminen rör sig i stället med oljan redan samma dag (54,6 %). Spotmönstret var alltså
 med stor sannolikhet en eftersläpning i när gasens spotpris sätts, inte en förutsägelse av marknaden. Testet utesluter
 inte en mycket svag effekt: osäkerheten är ungefär ±2 procentenheter. Direkt jämfört är skillnaden mellan spot och termin knapp (p = 0,048).
+
+## Olika startformer
+
+Kuben och den stora tratten fastnade nära den form de började i (10 till 16 av 1 000 voxlar ändrade respektive ett lerlager).
+`--starter 8` ger därför kolonierna åtta olika startformer (`antcomputer/starts.py`): den gamla och sju slumpade som bara
+behöver fungera (nivå 0 eller mer). Drottningarna rangordnas inom varje startform efter hur mycket de förbättrar den, och
+formerna roterar mellan generationerna, så att evolutionen gynnar dem som kan bygga vidare på vad som helst.
+
+    ./queue_start.sh
+
+**Jämförelse att slå:** 40 sekunders slumpade stora trattar (`starts._horn`, ingen inlärning) gav som bäst nivå 45, mot 28 för
+både myrorna (21 generationer) och den bästa exponentiella tratten. Myrorna har alltså långt kvar på den uppgiften.

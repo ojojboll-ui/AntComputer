@@ -19,6 +19,7 @@ from pathlib import Path
 import numpy as np
 
 from antcomputer.horn_world import HornTask
+from antcomputer.starts import start_pool
 
 
 def make_task(step_db, tkw):
@@ -32,13 +33,13 @@ from evolve import reproduce
 
 
 def live(args):
-    queen, lifetime, colony_seed, hold, step_db, tkw = args
+    queen, lifetime, colony_seed, hold, step_db, tkw, start = args
     task = make_task(step_db, tkw)
     params = Params(learning=True)
     rng = np.random.default_rng(colony_seed)
     col = Colony(task.problem(), params, rng, queen=queen)
     g = col.g
-    start = task.cone_val()
+    start = task.cone_val() if start is None else start
     col.clay[1:1 + 2 * g.n_vars:2] = np.where(start, params.flip_margin + 1, 0)
     col.clay[2:2 + 2 * g.n_vars:2] = np.where(start, 0, params.flip_margin + 1)
     col.val = col._values(start)
@@ -80,6 +81,7 @@ def main():
     ap.add_argument("--sub", type=int, default=6)
     ap.add_argument("--kub", action="store_true", help="fri 3D-kub i stället för tratt")
     ap.add_argument("--kub-n", type=int, default=10, help="voxlar per sida (1 cm var)")
+    ap.add_argument("--starter", type=int, default=0, help="så många olika startformer (0 = alla börjar likadant)")
     ap.add_argument("--mem", type=int, default=4)
     ap.add_argument("--workers", type=int, default=os.cpu_count())
     ap.add_argument("--resume", action="store_true")
@@ -105,23 +107,40 @@ def main():
     if a.kub:
         tkw = dict(kub=True, n=a.kub_n, size=a.kub_n / 100)
     task = make_task(a.step_db, tkw)
+    pool_s = start_pool(task, a.starter, a.seed) if a.starter else None
+    top = [lv for _, lv in pool_s] if pool_s else []
+    if pool_s and log:
+        top = list(log[-1]["best_per_start"])
     t0 = time.time() - (log[-1]["seconds"] if log else 0)
     with Pool(a.workers) as pool:
         for gen in range(start, a.generations):
-            jobs = [(q, a.lifetime, a.seed * 10**6 + gen * 1000 + i, a.hold, a.step_db, tkw) for i, q in enumerate(queens)]
+            # startformerna roterar, så att de bästa drottningarna måste klara nya former varje generation
+            sid = [(i + gen) % len(pool_s) for i in range(len(queens))] if pool_s else None
+            jobs = [(q, a.lifetime, a.seed * 10**6 + gen * 1000 + i, a.hold, a.step_db, tkw, pool_s[sid[i]][0] if sid else None)
+                    for i, q in enumerate(queens)]
             res = pool.map(live, jobs)
             fit = [r["fitness"] for r in res]
+            if sid:
+                # Rangordna inom varje startform: en drottning ska inte vinna på att ha fått en bra start.
+                gain = [r["level"] - pool_s[k][1] for r, k in zip(res, sid)]
+                rank = [sum(sid[j] == sid[i] and fit[j] > fit[i] for j in range(len(fit))) for i in range(len(fit))]
+                fit = [-1e9 * rk + 1e5 * g + r["food"] for rk, g, r in zip(rank, gain, res)]
+                for k, r in zip(sid, res):
+                    top[k] = max(top[k], r["level"])
             b = int(np.argmax(fit))
-            for r in res:
+            for qi, r in enumerate(res):
                 if r["level"] > best["level"]:
                     v = np.array(r["best_val"], bool)
                     best = dict(level=r["level"], gen=gen, val=r["best_val"],
                                 radii_mm=([] if a.kub else [round(x * 1000, 2) for x in task.radii(v)]),
-                                band_gain_db=[round(x, 2) for x in task.band_gain(v)], task=tkw)
+                                band_gain_db=[round(x, 2) for x in task.band_gain(v)], task=tkw,
+                                start=sid[qi] if sid else None)
             row = dict(gen=gen, best_level=max(r["level"] for r in res),
                        median_level=float(np.median([r["level"] for r in res])),
                        best_fitness=round(fit[b], 1), median_food=round(float(np.median([r["food"] for r in res])), 1),
                        record_level=best["level"], seconds=round(time.time() - t0))
+            if sid:
+                row.update(start_levels=[lv for _, lv in pool_s], best_per_start=list(top), median_gain=float(np.median(gain)))
             log.append(row)
             print(json.dumps(row, ensure_ascii=False), flush=True)
             np.save(out / f"best_queen_gen{gen:03d}.npy", queens[b])
