@@ -159,3 +159,13 @@ def test_day_signals_never_see_the_future():
         assert (signals(days, lp)[1][:3000] == signals(days, changed)[1][:3000]).all()
         train, facit = DayTask(market), DayTask(market, part="facit")
         assert max(train.months) < SPLIT <= min(facit.months)
+
+
+def test_start_shapes_differ_work_and_are_repeatable():
+    from antcomputer.horn_world import HornTask
+    from antcomputer.starts import start_pool
+    task = HornTask(slices=24, bits=20, length=0.15, r_max=0.075, max_angle=30.0, sub=3)
+    a, b = start_pool(task, 6, 1), start_pool(task, 6, 1)
+    assert all((x == y).all() for (x, _), (y, _) in zip(a, b))
+    assert (a[0][0] == task.cone_val()).all() and len({v.tobytes() for v, _ in a}) == 6
+    assert all(lv == task.level_of(v) >= 0 for v, lv in a)
