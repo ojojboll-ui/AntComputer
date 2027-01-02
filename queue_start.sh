@@ -1,5 +1,7 @@
 #!/bin/bash
-# Åtta olika startformer per körning: kub-start-s1, s2 och tratt-start-s1, s2 (20 generationer var).
+# Åtta olika startformer per körning, 20 generationer var.
+# ./queue_start.sh            tratt-start-s1 och s2
+# ./queue_start.sh kub        kub-start-s1 och s2 (körs i molnet; bara om laptopen ska ta över dem)
 # Varje jobb väntar tills motsvarande gamla jobb (kub-s1, tratt2-s1 osv.) är klart, så kön kan startas
 # när som helst. Tål omstarter (--resume). Allt ligger i main() så att en git pull inte stör.
 main() {
@@ -20,7 +22,7 @@ jobb() {
   [ "$typ" = tratt ] && [ ! -f runs/$name/rapport.md ] && python3 horn_export.py --name $name >> runs_${name//-/_}.log 2>&1
 }
 export -f jobb
-printf '%s\n' "kub 1" "kub 2" "tratt 1" "tratt 2" | xargs -P 4 -I{} bash -c 'jobb {}'
+printf '%s\n' "${1:-tratt} 1" "${1:-tratt} 2" | xargs -P 2 -I{} bash -c 'jobb {}'
 echo START_DONE >> runs_start.log
 }
 main "$@"

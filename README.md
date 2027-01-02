@@ -663,7 +663,7 @@ Kuben och den stora tratten fastnade nära den form de började i (10 till 16 av
 behöver fungera (nivå 0 eller mer). Drottningarna rangordnas inom varje startform efter hur mycket de förbättrar den, och
 formerna roterar mellan generationerna, så att evolutionen gynnar dem som kan bygga vidare på vad som helst.
 
-    ./queue_start.sh
+    ./queue_start.sh        # trattarna på laptopen; kubarna körs i molnet (./queue_start.sh kub tar över dem)
 
 **Jämförelse att slå:** 40 sekunders slumpade stora trattar (`starts._horn`, ingen inlärning) gav som bäst nivå 45, mot 28 för
 både myrorna (21 generationer) och den bästa exponentiella tratten. Myrorna har alltså långt kvar på den uppgiften.
