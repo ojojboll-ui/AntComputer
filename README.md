@@ -665,5 +665,10 @@ formerna roterar mellan generationerna, så att evolutionen gynnar dem som kan b
 
     ./queue_start.sh        # trattarna på laptopen; kubarna körs i molnet (./queue_start.sh kub tar över dem)
 
+**Kuben, resultat (20 generationer, två frön):** rekord 25 och 27, mot 31 (17 generationer, pågår) och 30 när alla började i
+samma form. Alla 14 slumpade former förbättrades, som mest från 2 till 15, men ingen passerade nivå 19 och båda rekorden kom från den
+gamla startformen (nivå 24). Den formen fick här 60 kolonier; med lika många (3 generationer) nådde de gamla körningarna 28 och 29.
+Snitt: `examples/kub-snitt.svg` (`cube_draw.py`).
+
 **Jämförelse att slå:** 40 sekunders slumpade stora trattar (`starts._horn`, ingen inlärning) gav som bäst nivå 45, mot 28 för
 både myrorna (21 generationer) och den bästa exponentiella tratten. Myrorna har alltså långt kvar på den uppgiften.

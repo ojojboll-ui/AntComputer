@@ -3,7 +3,7 @@
 cd "$(dirname "$0")"
 while :; do
   sleep "${1:-1200}"
-  pgrep -f "horn_evolve.py --name kub-start" >/dev/null; going=$?
+  pgrep -f "^python3 horn_evolve.py --name kub-start" >/dev/null; going=$?
   git add -f runs/kub-start-s*/*
   git diff --cached --quiet || git commit -qm "Körtillstånd (molnet)" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01G4H1wmXB3gdSaxLBgEryXx"
